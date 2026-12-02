@@ -169,3 +169,6 @@ function renderProgress() {
 
 store.subscribe(renderProgress);
 renderProgress();
+
+// HW #5: refresh stats from the server (GET /words); failures keep local data.
+store.syncFromServer();
