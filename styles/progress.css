@@ -13,7 +13,7 @@
   --january-mastered: 56px;
 }
 
-/* Static screen selection via :target anchors */
+/* Screen selection driven by progress.js (state, not :target) */
 
 .progress-content {
   max-width: 648px;
@@ -30,15 +30,10 @@
 }
 
 .progress-populated {
-  display: grid;
   gap: var(--panel-gap);
 }
 
-.progress-content:has(.progress-screen:target) .progress-screen {
-  display: none;
-}
-
-.progress-content:has(.progress-screen:target) .progress-screen:target {
+.progress-populated.is-active {
   display: grid;
 }
 
@@ -117,12 +112,12 @@
 
 .status-legend {
   display: grid;
-  grid-template-columns: repeat(2, max-content);
-  gap: var(--space-xs) var(--space-lg);
+  grid-template-columns: max-content;
+  gap: var(--space-xs);
   margin-top: var(--space-xs);
 
-  font-size: var(--font-size-xs);
-  line-height: 12px;
+  font-size: var(--font-size-sm);
+  line-height: 16px;
 }
 
 .legend-entry {
@@ -221,8 +216,8 @@
   background: transparent;
 
   text-align: left;
-  font-size: var(--font-size-xs);
-  line-height: 12px;
+  font-size: var(--font-size-sm);
+  line-height: 16px;
 
   list-style: none;
   cursor: pointer;
@@ -230,10 +225,6 @@
 
 .color-summary::-webkit-details-marker {
   display: none;
-}
-
-.color-summary:hover {
-  text-decoration: underline;
 }
 
 .color-summary .interface-icon {
@@ -403,7 +394,7 @@
 
 /* Empty progress */
 
-.progress-content:has(.progress-empty:target) {
+.progress-content.is-empty {
   max-width: none;
   padding: 0;
 }
@@ -415,7 +406,7 @@
   padding: var(--space-md) var(--page-gutter);
 }
 
-.progress-content:has(.progress-empty:target) .progress-empty:target {
+.progress-empty.is-active {
   display: grid;
   place-items: center;
 }
