@@ -6,16 +6,28 @@
   actions that mutate it, persists after every change, and notifies
   subscribers so the DOM can re-render from state (unidirectional flow:
   event → action → persist → notify → render).
+
+  HW #5: the Store also synchronises with the backend REST API through
+  api.js — `syncFromServer()` pulls the remote dictionary (GET), and every
+  mutation is mirrored to the server in the background (POST/PUT/DELETE).
+  The UI updates optimistically and localStorage remains the offline
+  fallback; failures are surfaced through the registered notifier.
 */
 
 import { SEED_WORDS, STORAGE_KEY } from './data.js';
 import { loadWords, saveWords } from './storage.js';
 import { createWord, applyAnswer } from './model.js';
+import { fetchWords, postWord, putWord, deleteWordRequest, toAppWord, ApiError } from './api.js';
 
 export class Store {
   #words;
   #subscribers = new Set();
   #saveOk = true;
+  // Ids the server knows about (learned from GET syncs and POST responses).
+  // Only these words get PUT/DELETE calls; purely local words stay offline.
+  #serverIds = new Set();
+  // User-facing error reporter, set by the page controller (e.g. a toast).
+  #notifier = null;
 
   constructor() {
     // Load validated words, or fall back to a deep copy of the seed.
@@ -58,6 +70,15 @@ export class Store {
     );
   }
 
+  /**
+   * Register a user-facing error reporter (e.g. a toast). Called with a
+   * friendly message whenever a background API request fails. Without a
+   * notifier, failures are logged to the console.
+   */
+  setNotifier(fn) {
+    this.#notifier = typeof fn === 'function' ? fn : null;
+  }
+
   /* ----------------------------- actions ----------------------------- */
 
   /** Add a new word built from raw form values. @returns the created word. */
@@ -65,6 +86,18 @@ export class Store {
     const word = createWord(values);
     this.#words = [word, ...this.#words];
     this.#commit();
+
+    // Optimistic UI: the word is already visible. Now persist it remotely
+    // and, on success, swap the temporary local id for the server id so
+    // later updates/deletes target the right record.
+    postWord(values)
+      .then((created) => {
+        const synced = toAppWord(created, this.getWord(word.id) ?? word);
+        this.#serverIds.add(synced.id);
+        this.#words = this.#words.map((item) => (item.id === word.id ? synced : item));
+        this.#commit();
+      })
+      .catch((error) => this.#reportApiError(error, 'saved locally only'));
     return word;
   }
 
@@ -74,12 +107,54 @@ export class Store {
       word.id === id ? { ...word, ...patch } : word,
     );
     this.#commit();
+
+    if (this.#serverIds.has(id)) {
+      const updated = this.getWord(id);
+      putWord(id, updated).catch((error) => this.#reportApiError(error, 'the change is local only'));
+    }
   }
 
   /** Remove a word by id. */
   deleteWord(id) {
+    const wasOnServer = this.#serverIds.delete(id);
     this.#words = this.#words.filter((word) => word.id !== id);
     this.#commit();
+
+    if (wasOnServer) {
+      deleteWordRequest(id).catch((error) => this.#reportApiError(error, 'it may reappear after a sync'));
+    }
+  }
+
+  /* ------------------------- server synchronisation ------------------ */
+
+  /**
+   * Pull the dictionary from the backend (GET /words) and merge it into
+   * state: server records win, local-only fields (pos, definition, practice
+   * counters) are recovered by matching spelling, and words the server has
+   * never seen stay local. On failure the app keeps working from
+   * localStorage — that is the deliberate offline fallback.
+   */
+  async syncFromServer() {
+    try {
+      const serverWords = await fetchWords();
+      const localBySpelling = new Map(
+        this.#words.map((word) => [word.word.toLowerCase(), word]),
+      );
+      const merged = serverWords.map((record) =>
+        toAppWord(record, localBySpelling.get(String(record.word).toLowerCase()) ?? null),
+      );
+      const syncedSpellings = new Set(merged.map((word) => word.word.toLowerCase()));
+      const localOnly = this.#words.filter(
+        (word) => !this.#serverIds.has(word.id) && !syncedSpellings.has(word.word.toLowerCase()),
+      );
+      this.#serverIds = new Set(merged.map((word) => word.id));
+      this.#words = [...merged, ...localOnly];
+      this.#commit();
+      return true;
+    } catch (error) {
+      this.#reportApiError(error, 'showing the locally stored dictionary');
+      return false;
+    }
   }
 
   /** Append an example to a word (used on the detail screen). */
@@ -117,5 +192,14 @@ export class Store {
 
   #persist() {
     this.#saveOk = saveWords(this.#words);
+  }
+
+  /** Surface an API failure to the user (via notifier) and the console. */
+  #reportApiError(error, fallbackNote) {
+    const reason = error instanceof ApiError ? error.message : 'Something went wrong.';
+    if (this.#notifier) {
+      this.#notifier(`Couldn't reach the server — ${fallbackNote}.`);
+    }
+    console.warn('[FabVocab API]', reason, fallbackNote);
   }
 }

@@ -117,5 +117,25 @@ function renderHome() {
   if (!isEmpty && overview) render(overview, buildOverview(words));
 }
 
+/* HW #5: surface background API failures in a small toast. */
+let toastTimer = 0;
+
+function showSyncToast(message) {
+  const toast = qs('#sync-toast');
+  const text = qs('#sync-toast-text');
+  if (!toast || !text) return;
+  text.textContent = message;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast.hidden = true;
+  }, 4000);
+}
+
 store.subscribe(renderHome);
 renderHome();
+
+// Pull the server dictionary (GET /words); failures keep local data and
+// are reported via the toast.
+store.setNotifier(showSyncToast);
+store.syncFromServer();

@@ -288,3 +288,27 @@
     width: auto;
   }
 }
+
+/* Sync failure toast (HW #5): shown when the backend is unreachable */
+
+.sync-toast {
+  position: fixed;
+  z-index: 11;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  left: var(--page-gutter);
+  right: var(--page-gutter);
+  padding: var(--space-sm) var(--space-md);
+
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 768px) {
+  .sync-toast {
+    top: 106px;
+    bottom: auto;
+    left: auto;
+    max-width: 360px;
+  }
+}

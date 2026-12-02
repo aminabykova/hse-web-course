@@ -478,3 +478,7 @@ const resolveRoute = initRouter({
 });
 
 resolveRoute();
+
+// HW #5: pull the server dictionary so the quiz trains the latest words;
+// answer results are pushed back via PUT in store.recordAnswer.
+store.syncFromServer();
