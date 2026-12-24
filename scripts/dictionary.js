@@ -681,3 +681,9 @@ resolveRoute = initRouter({
 // Re-render the active screen whenever state changes.
 store.subscribe(() => resolveRoute());
 resolveRoute();
+
+// HW #5: report background API failures via the toast, then pull the
+// server dictionary (GET /words). Successful syncs re-render through the
+// subscription above; failures keep the local data.
+store.setNotifier(showToast);
+store.syncFromServer();
