@@ -323,7 +323,11 @@ textarea::placeholder {
   margin-right: var(--space-xs);
 }
 
-.word-date {
+/* The date column exists only on desktop (see the display:table-cell
+   override there); the .word-table prefix out-specificities the generic
+   `.word-table td { display: block }` card-layout rule on mobile/tablet. */
+
+.word-table .word-date {
   display: none;
 
   font-size: var(--font-size-sm);
@@ -956,7 +960,7 @@ body.modal-open :is(.primary-navigation, .mobile-header) {
     width: 16%;
   }
 
-  .word-date {
+  .word-table .word-date {
     display: table-cell;
   }
 
