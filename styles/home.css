@@ -106,7 +106,23 @@
   min-height: 166px;
   padding: var(--space-xl);
   border-radius: var(--radius-xl);
-  background: var(--pink);
+  background: var(--pink); /* fallback; the word's own color class overrides */
+}
+
+/* The card takes the picked word's color; dark colors get white text,
+   mirroring the word detail card. */
+
+.todays-pick.color-white { background: var(--paper); }
+.todays-pick.color-gray { background: var(--gray); }
+.todays-pick.color-black { background: var(--ink); }
+.todays-pick.color-red { background: var(--red); }
+.todays-pick.color-yellow { background: var(--yellow); }
+.todays-pick.color-green { background: var(--green); }
+.todays-pick.color-blue { background: var(--blue); }
+.todays-pick.color-pink { background: var(--pink); }
+
+.todays-pick.pick-dark {
+  color: var(--paper);
 }
 
 .pick-eyebrow {

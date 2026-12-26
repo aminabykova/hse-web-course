@@ -2,6 +2,7 @@
 
 :root {
   --selected-description: #bcbcbc;
+  --answer-border: #b4b4b4; /* permanent answer-card outline, visible on any hint background */
 }
 
 /* The color hint recolors the whole screen — set inline by training.js
@@ -67,7 +68,7 @@ label:has(input:focus-visible) {
 }
 
 .setup-form legend {
-  margin-bottom: var(--space-lg);
+  margin-bottom: var(--space-md);
 
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
@@ -219,11 +220,15 @@ label:has(input:focus-visible) {
   gap: var(--space-2xs);
 }
 
+/* Non-filled segments are the same ink as filled ones at 30% opacity, so
+   they stay visible on any hint background; on a black hint the pair
+   inverts to white (100% filled / 40% non-filled) — see .hint-dark below. */
+
 .progress-segments i {
   flex: 1;
   height: 8px;
   border-radius: var(--radius-sm);
-  background: var(--muted);
+  background: rgba(19, 19, 19, 0.3);
 }
 
 .progress-segments i.filled {
@@ -241,9 +246,23 @@ label:has(input:focus-visible) {
   text-transform: uppercase;
 }
 
+/* Stable geometry: the prompt stretches to fill the space down to the
+   answer area, so revealing the part-of-speech badge (hint / feedback)
+   never moves the answers or the buttons below. */
+
+.question-screen #quiz-root {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 224px); /* mobile header 96 + gutter 16 + nav 112 */
+}
+
+.question-screen .word-prompt {
+  flex: 1;
+}
+
 .word-prompt {
   min-height: 76px;
-  margin-top: var(--space-lg);
+  margin-top: var(--space-sm);
   padding: 18px;
   border: 2px solid var(--ink);
   border-radius: var(--radius-xl);
@@ -253,9 +272,9 @@ label:has(input:focus-visible) {
 .word-prompt h2 {
   overflow-wrap: anywhere;
 
-  font-size: 28px;
+  font-size: 22px;
   font-weight: var(--font-weight-bold);
-  line-height: 36px;
+  line-height: 28px;
 }
 
 .word-category {
@@ -268,6 +287,13 @@ label:has(input:focus-visible) {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
   line-height: 16px;
+}
+
+/* Hidden until hint/feedback, but keeps its space so the prompt height
+   (and everything below it) never shifts. */
+
+.word-category.is-hidden {
+  visibility: hidden;
 }
 
 /* Once revealed (hint or feedback), the badge keeps the same black look —
@@ -290,6 +316,10 @@ label:has(input:focus-visible) {
   color: var(--paper);
 }
 
+.hint-dark .progress-segments i {
+  background: rgba(255, 255, 255, 0.4);
+}
+
 .hint-dark .progress-segments i.filled {
   background: var(--paper);
 }
@@ -303,18 +333,40 @@ label:has(input:focus-visible) {
   outline-color: var(--paper);
 }
 
+/* Black hint: answer cards turn ink with white text; the selected card's
+   border goes white, unselected ones keep the grey border. */
+
+.hint-dark .answer-card {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.hint-dark .answer-card:has(input:checked) {
+  border-color: var(--paper);
+}
+
+.hint-dark .answer-card:not(:has(input:disabled)):hover {
+  background: var(--ink-soft);
+}
+
+.hint-dark .answer-card:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--paper);
+}
+
 /* Answer options */
 
-.answer-area {
-  margin-top: var(--space-lg);
+/* The feedback slot is always 68px tall — with or without a message — so
+   the answer grid never moves when the answer is checked. */
+
+.feedback-slot {
+  display: flex;
+  align-items: center;
+  height: 68px;
 }
 
-.question-screen .answer-area {
-  padding-top: 48px;
-}
-
-.hint-screen .answer-area {
-  padding-top: var(--space-sm);
+.feedback-slot .feedback-message {
+  width: 100%;
+  margin-bottom: 0;
 }
 
 .answer-grid {
@@ -329,6 +381,7 @@ label:has(input:focus-visible) {
   align-items: center;
   min-height: 66px;
   padding: var(--space-md);
+  border: 2px solid var(--answer-border);
   border-radius: var(--radius-md);
   background: var(--paper);
 
@@ -337,14 +390,15 @@ label:has(input:focus-visible) {
   cursor: pointer;
   overflow-wrap: anywhere;
 
-  transition: background-color var(--transition-fast);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-/* Inset outlines preserve card sizes when selection changes. */
+/* The permanent grey border keeps every card visible on any hint
+   background; selection only recolors it (box-sizing: border-box keeps
+   card sizes stable). */
 
 .answer-card:has(input:checked) {
-  outline: 2px solid var(--ink);
-  outline-offset: -2px;
+  border-color: var(--ink);
 }
 
 .answer-card:has(input:focus-visible) {
@@ -359,19 +413,22 @@ label:has(input:focus-visible) {
   background: var(--muted);
 }
 
-.correct-screen .answer-card:not(.answer-correct) {
-  opacity: 0.7;
+/* After checking, uninvolved cards keep full opacity — only their text
+   turns grey. */
+
+.correct-screen .answer-card:not(.answer-correct),
+.wrong-screen .answer-card:not(.answer-correct):not(.answer-wrong) {
   color: var(--gray);
 }
 
 .correct-screen .answer-card.answer-correct {
-  outline-color: var(--green);
+  border-color: var(--green);
   color: var(--green);
   font-weight: var(--font-weight-bold);
 }
 
 .wrong-screen .answer-card.answer-wrong {
-  outline-color: var(--red);
+  border-color: var(--red);
   color: var(--red);
   font-weight: var(--font-weight-bold);
 }
@@ -591,6 +648,13 @@ label:has(input:focus-visible) {
   .quiz-instruction {
     font-size: var(--font-size-lg);
     line-height: var(--font-size-lg);
+  }
+
+  /* Desktop: no prompt stretching — the always-reserved badge space keeps
+     the layout stable, so the prompt hugs its content. */
+  .question-screen #quiz-root {
+    display: block;
+    min-height: 0;
   }
 
   .answer-grid {

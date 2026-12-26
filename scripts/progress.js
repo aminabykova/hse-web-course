@@ -9,7 +9,7 @@
 */
 
 import { Store } from './store.js';
-import { el, icon, render, qs } from './dom.js';
+import { el, render, qs } from './dom.js';
 import { computeStats, colorCounts, monthlyStats, recentlyMastered } from './model.js';
 import { COLORS, COLOR_IDS } from './data.js';
 import { toHash } from './router.js';
@@ -74,28 +74,30 @@ function colorPanel(words) {
     }),
   );
 
+  // Same legend pattern as Vocabulary Stats (dot + percent + label, no
+  // collapsing, no "most" callout), but keeps the previous ranking:
+  // most frequent first, colors without words omitted.
   const ranked = COLORS.map((color) => ({
+    id: color.id,
     label: color.label,
     count: counts[color.id],
-    pct: percent(counts[color.id], total),
   }))
     .filter((entry) => entry.count > 0)
     .sort((a, b) => b.count - a.count);
 
-  const most = ranked[0];
-  const rest = ranked.slice(1);
-
-  const details = el('details', { class: 'color-breakdown' }, [
-    el('summary', { class: 'color-summary' }, [
-      el('span', { text: most ? `Most: ${most.label} ${most.pct}%` : 'No words yet' }),
-      icon('icon-chevron'),
-    ]),
-    el('ul', { class: 'color-shares' },
-      rest.map((entry) => el('li', {}, [el('span', { text: entry.label }), el('span', { text: `${entry.pct}%` })])),
+  const legend = el('dl', { class: 'status-legend color-legend' },
+    ranked.map((entry) =>
+      el('div', { class: 'legend-entry' }, [
+        el('dt', {}, [
+          el('span', { class: `legend-dot color-${entry.id}`, attrs: { 'aria-hidden': 'true' } }),
+          entry.label,
+        ]),
+        el('dd', { text: `${percent(entry.count, total)}%` }),
+      ]),
     ),
-  ]);
+  );
 
-  return panel('Color Stats', el('div', { class: 'statistics-card color-card' }, [bar, details]), 'color-panel');
+  return panel('Color Stats', el('div', { class: 'statistics-card color-card' }, [bar, legend]), 'color-panel');
 }
 
 function monthlyPanel(words) {
