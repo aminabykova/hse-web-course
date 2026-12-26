@@ -15,6 +15,10 @@ import { toHash } from './router.js';
 
 const store = new Store();
 
+/** Pick background colors dark enough to need white text (same rule as the
+   word detail card in dictionary.js). */
+const DARK_PICK_COLORS = new Set(['gray', 'black', 'red', 'green', 'blue']);
+
 /** One labelled statistic cell. */
 function statCell(label, value, modifier) {
   return el('div', { class: `vocabulary-stat ${modifier || ''}`.trim() }, [
@@ -53,7 +57,10 @@ function buildOverview(words) {
 
   if (pick) {
     children.push(
-      el('article', { class: 'todays-pick', attrs: { 'aria-labelledby': 'featured-word' } }, [
+      el('article', {
+        class: `todays-pick color-${pick.color}${DARK_PICK_COLORS.has(pick.color) ? ' pick-dark' : ''}`,
+        attrs: { 'aria-labelledby': 'featured-word' },
+      }, [
         el('p', { class: 'pick-eyebrow', text: "Today's Pick" }),
         el('div', { class: 'pick-entry' }, [
           el('h2', { class: 'pick-word', id: 'featured-word' }, [

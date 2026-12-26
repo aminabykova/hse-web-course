@@ -300,7 +300,6 @@ function renderQuestion() {
 
   const question = session.questions[session.index];
   const showCategory = session.hintUsed || session.answered;
-
   // Toggle the state classes the CSS keys on.
   section.classList.toggle('hint-screen', session.hintUsed && !session.answered);
   section.classList.toggle('feedback-screen', session.answered);
@@ -308,9 +307,14 @@ function renderQuestion() {
   section.classList.toggle('wrong-screen', session.answered && !session.lastCorrect);
   applyHintBackground(session.hintUsed ? question.color : null);
 
+  // The badge is always rendered — hidden until the hint/feedback state —
+  // so its appearance never changes the prompt's height (stable layout).
+  const category = el('span', { class: 'word-category', text: question.pos });
+  if (!showCategory) category.classList.add('is-hidden');
+
   const prompt = el('div', { class: 'word-prompt' }, [
     el('h2', { id: 'quiz-word', text: question.prompt }),
-    showCategory ? el('span', { class: 'word-category', text: question.pos }) : null,
+    category,
   ]);
 
   const actions = buildActions();
@@ -322,7 +326,8 @@ function renderQuestion() {
   );
 
   const answerArea = el('div', { class: 'answer-area' }, [
-    session.answered ? buildFeedbackMessage() : null,
+    // Fixed-height slot: the grid below must not shift when feedback appears.
+    el('div', { class: 'feedback-slot' }, session.answered ? [buildFeedbackMessage()] : []),
     el('fieldset', { attrs: { 'aria-labelledby': 'quiz-instruction quiz-word' } }, [
       el('legend', { class: 'sr-only', text: 'Answers' }),
       grid,

@@ -137,6 +137,13 @@
 
 .legend-entry dd {
   order: -1;
+
+  /* Fixed width for up to "100%" (JetBrains Mono is monospaced, so ch is
+     exact) — labels stay left-aligned in one column regardless of the
+     number of digits. */
+  width: 4ch;
+  flex-shrink: 0;
+  text-align: right;
 }
 
 .legend-entry .legend-dot {
@@ -202,54 +209,16 @@
   flex-grow: 20;
 }
 
-.color-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
+/* Color legend reuses the status-legend pattern; the dots take the palette
+   colors (flex-grow neutralised — the .color-* classes carry it for the
+   distribution bar above). */
 
-  width: 100%;
-  min-height: 16px;
-  margin-top: var(--space-xs);
-  padding: 0;
-  border: 0;
-  background: transparent;
-
-  text-align: left;
-  font-size: var(--font-size-sm);
-  line-height: 16px;
-
-  list-style: none;
-  cursor: pointer;
+.legend-dot[class*='color-'] {
+  flex-grow: 0;
 }
 
-.color-summary::-webkit-details-marker {
-  display: none;
-}
-
-.color-summary .interface-icon {
-  width: 16px;
-  height: 16px;
-}
-
-.color-breakdown[open] .color-summary .interface-icon {
-  transform: rotate(180deg);
-}
-
-.color-shares {
-  display: grid;
-  gap: var(--space-2xs);
-  margin: var(--space-xs) 0 0;
-
-  list-style: none;
-  font-size: var(--font-size-sm);
-  line-height: 16px;
-}
-
-.color-shares li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-xs);
+.legend-dot.color-white {
+  background: var(--muted);
 }
 
 /* Monthly comparison chart */
@@ -459,7 +428,26 @@
 
   .progress-populated {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    align-items: stretch;
+  }
+
+  /* On desktop the Vocabulary and Color cards share a row and must be
+     equally tall; the panels below keep hugging their content. */
+
+  .vocabulary-panel,
+  .color-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .vocabulary-panel .statistics-card,
+  .color-panel .statistics-card {
+    flex: 1;
+  }
+
+  .monthly-panel,
+  .recent-panel {
+    align-self: start;
   }
 
   .progress-screen {
