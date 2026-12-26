@@ -211,11 +211,18 @@ legend {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--pink);
+  background: var(--paper);
   color: var(--ink);
 
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
+}
+
+/* Desktop-only twin in the top navigation, next to Add word: an outlined
+   circle (white border + white icon, no fill) matching the button's 42px. */
+
+.profile-avatar-nav {
+  display: none;
 }
 
 /* Bottom navigation on mobile; top navigation on desktop */
@@ -526,6 +533,16 @@ legend {
 
   .desktop-only {
     display: inline;
+  }
+
+  .profile-avatar-nav {
+    display: grid;
+
+    width: 42px;
+    height: 42px;
+    border: 2px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
   }
 }
 

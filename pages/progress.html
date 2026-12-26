@@ -8,6 +8,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FabVocab">
+  <meta name="theme-color" content="#cecece">
   <link rel="stylesheet" href="../styles/base.css">
   <link rel="stylesheet" href="../styles/progress.css">
 </head>
@@ -40,12 +48,17 @@
     <symbol id="icon-chevron" viewBox="0 0 24 24">
       <path d="m6 9 6 6 6-6"/>
     </symbol>
+
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
+    </symbol>
   </svg>
 
   <!-- Mobile header -->
   <header class="mobile-header">
     <span class="mobile-title">Progress</span>
-    <span class="profile-avatar">AB</span>
+    <span class="profile-avatar" aria-label="User profile"><svg class="interface-icon" aria-hidden="true"><use href="#icon-user"/></svg></span>
   </header>
 
   <!-- Bottom navigation on mobile; top navigation on desktop -->
@@ -92,6 +105,10 @@
       </svg>
       <span>+ Add word</span>
     </a>
+
+    <span class="profile-avatar profile-avatar-nav" aria-hidden="true">
+      <svg class="interface-icon"><use href="#icon-user"/></svg>
+    </span>
   </nav>
 
   <main class="progress-content">

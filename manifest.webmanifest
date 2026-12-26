@@ -1,0 +1,23 @@
+{
+  "name": "FabVocab — Vocabulary Trainer",
+  "short_name": "FabVocab",
+  "description": "A personal vocabulary trainer: save words, color-tag them, and master them in a quiz.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#cecece",
+  "theme_color": "#cecece",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
