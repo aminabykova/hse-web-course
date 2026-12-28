@@ -678,3 +678,8 @@ label:has(input:focus-visible) {
     margin-top: 120px;
   }
 }
+
+.feedback-error {
+  color: var(--red-soft);
+  font-size: var(--font-size-sm);
+}

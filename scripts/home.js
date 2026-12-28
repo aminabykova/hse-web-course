@@ -109,7 +109,7 @@ function buildOverview(words) {
 
 /** Choose the dashboard vs. empty state and render from the store. */
 function renderHome() {
-  const words = store.words;
+  const words = store.completeWords;
   const dashboard = qs('#home');
   const empty = qs('#home-empty');
   const content = qs('.home-content');

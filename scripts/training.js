@@ -117,7 +117,7 @@ function buildQuestion(target, words, direction, mode) {
 }
 
 function buildQuestions({ direction, mode, count }) {
-  const words = store.words;
+  const words = store.completeWords;
   return pickTargets(words, count, mode)
     .map((target) => buildQuestion(target, words, direction, mode))
     .filter((question) => question.options.length >= 2);
@@ -139,7 +139,7 @@ function applyHintBackground(colorId) {
 function renderSetup() {
   const form = qs('#setup-form');
   if (!form) return;
-  const words = store.words;
+  const words = store.completeWords;
   const canTrain = words.length >= MIN_WORDS_TO_TRAIN;
   const counts = colorCounts(words);
   const hardAvailable = Object.values(counts).some((count) => count >= HARD_MODE_MIN_PER_COLOR);
@@ -170,7 +170,7 @@ function renderSetup() {
 
 function startQuiz() {
   const form = qs('#setup-form');
-  if (!form || store.words.length < MIN_WORDS_TO_TRAIN) return;
+  if (!form || store.completeWords.length < MIN_WORDS_TO_TRAIN) return;
 
   const direction = form.elements['setup-direction'].value;
   const mode = form.elements['setup-difficulty'].value;
@@ -234,7 +234,7 @@ function buildOption(option, index, checkButton) {
     name: 'quiz-answer',
     value: String(index),
     checked: session.selectedIndex === index,
-    disabled: session.answered,
+    disabled: session.answered || session.saving,
     onChange: () => {
       session.selectedIndex = index;
       if (checkButton) checkButton.disabled = false;
@@ -286,7 +286,7 @@ function buildActions() {
     class: 'button button-primary',
     type: 'button',
     text: 'Check',
-    disabled: session.selectedIndex == null,
+    disabled: session.selectedIndex == null || session.saving,
     onClick: checkAnswer,
   });
   buttons.push(checkButton);
@@ -327,7 +327,9 @@ function renderQuestion() {
 
   const answerArea = el('div', { class: 'answer-area' }, [
     // Fixed-height slot: the grid below must not shift when feedback appears.
-    el('div', { class: 'feedback-slot' }, session.answered ? [buildFeedbackMessage()] : []),
+    el('div', { class: 'feedback-slot' }, session.answered
+      ? [buildFeedbackMessage()]
+      : session.answerError ? [el('p', { class: 'feedback-error', text: session.answerError })] : []),
     el('fieldset', { attrs: { 'aria-labelledby': 'quiz-instruction quiz-word' } }, [
       el('legend', { class: 'sr-only', text: 'Answers' }),
       grid,
@@ -353,21 +355,26 @@ function showHint() {
   renderQuestion();
 }
 
-function checkAnswer() {
-  if (!session || session.answered || session.selectedIndex == null) return;
+async function checkAnswer() {
+  if (!session || session.answered || session.saving || session.selectedIndex == null) return;
   const question = session.questions[session.index];
   const correct = Boolean(question.options[session.selectedIndex]?.correct);
-
-  session.answered = true;
-  session.lastCorrect = correct;
-  if (correct) session.correctCount += 1;
-
-  const { transition } = store.recordAnswer(question.wordId, correct);
-  if (transition === 'mastered') session.transitions.mastered.push(question.word);
-  else if (transition === 'demoted') session.transitions.demoted.push(question.word);
-  else if (transition === 'dusted') session.transitions.dusted.push(question.word);
-
+  session.saving = true;
+  session.answerError = '';
   renderQuestion();
+  try {
+    const { transition } = await store.recordAnswer(question.wordId, correct, session.direction, session.mode);
+    session.answered = true;
+    session.lastCorrect = correct;
+    if (correct) session.correctCount += 1;
+    if (transition === 'mastered') session.transitions.mastered.push(question.word);
+    else if (transition === 'demoted') session.transitions.demoted.push(question.word);
+  } catch (error) {
+    session.answerError = error.message;
+  } finally {
+    session.saving = false;
+    renderQuestion();
+  }
 
   // The re-render replaces the Check button, leaving focus on nothing —
   // move it to the primary action so Enter/Space goes straight to Next.
@@ -385,6 +392,7 @@ function nextQuestion() {
   session.selectedIndex = null;
   session.hintUsed = false;
   session.lastCorrect = false;
+  session.answerError = '';
   applyHintBackground(null);
   renderQuestion();
 }
@@ -486,4 +494,4 @@ resolveRoute();
 
 // HW #5: pull the server dictionary so the quiz trains the latest words;
 // answer results are pushed back via PUT in store.recordAnswer.
-store.syncFromServer();
+store.syncFromServer().then(renderSetup);

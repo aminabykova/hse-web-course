@@ -147,7 +147,7 @@ function recentPanel(words) {
 /* ------------------------------- render ------------------------------- */
 
 function renderProgress() {
-  const words = store.words;
+  const words = store.completeWords;
   const populated = qs('#progress');
   const empty = qs('#progress-empty');
   const content = qs('.progress-content');
