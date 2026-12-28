@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account | FabVocab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="FabVocab">
+  <meta name="theme-color" content="#cecece">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/auth.css">
+</head>
+<body class="account-page">
+  <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-home" viewBox="0 0 24 24">
+      <path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>
+    </symbol>
+    <symbol id="icon-dictionary" viewBox="0 0 24 24">
+      <path d="M12 5v16M12 5C9 3 5 3 2 4v15c3-1 7-1 10 2 3-3 7-3 10-2V4c-3-1-7-1-10 1Z"/>
+    </symbol>
+    <symbol id="icon-training" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="10"/>
+      <circle cx="12" cy="12" r="6"/>
+      <circle cx="12" cy="12" r="2"/>
+    </symbol>
+    <symbol id="icon-progress" viewBox="0 0 24 24">
+      <path d="m2 17 7-7 5 5 8-9 M16 6h6v6"/>
+    </symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14"/>
+    </symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24">
+      <circle cx="12" cy="8" r="4"/>
+      <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>
+    </symbol>
+  </svg>
+
+  <header class="mobile-header">
+    <p class="mobile-title">Your account</p>
+    <a class="profile-avatar" href="account.html" aria-label="Your account" aria-current="page">
+      <svg class="interface-icon" aria-hidden="true"><use href="#icon-user"/></svg>
+    </a>
+  </header>
+
+  <nav class="primary-navigation" aria-label="Main navigation">
+    <a class="brand" href="index.html">FabVocab.</a>
+    <div class="navigation-destinations">
+      <a class="navigation-item navigation-current" href="index.html" aria-current="page">
+        <svg class="interface-icon" aria-hidden="true"><use href="#icon-home"/></svg>
+        <span>Home</span>
+      </a>
+      <a class="navigation-item" href="dictionary.html">
+        <svg class="interface-icon" aria-hidden="true"><use href="#icon-dictionary"/></svg>
+        <span>Dictionary</span>
+      </a>
+      <a class="navigation-item" href="training.html">
+        <svg class="interface-icon" aria-hidden="true"><use href="#icon-training"/></svg>
+        <span>Training</span>
+      </a>
+      <a class="navigation-item" href="progress.html">
+        <svg class="interface-icon" aria-hidden="true"><use href="#icon-progress"/></svg>
+        <span>Progress</span>
+      </a>
+    </div>
+    <a class="add-word" href="dictionary.html#add-word" aria-label="Add a word">
+      <svg class="interface-icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+      <span>+ Add word</span>
+    </a>
+    <a class="profile-avatar profile-avatar-nav" href="account.html" aria-label="Your account" aria-current="page">
+      <svg class="interface-icon" aria-hidden="true"><use href="#icon-user"/></svg>
+    </a>
+  </nav>
+
+  <main class="account-app">
+    <h1 class="account-heading">Your account</h1>
+
+    <section class="account-card" aria-labelledby="login-heading">
+      <h2 id="login-heading">Login</h2>
+      <p class="account-value" id="account-email">Loading…</p>
+    </section>
+
+    <section class="account-card" aria-labelledby="telegram-heading">
+      <h2 id="telegram-heading">Telegram</h2>
+      <p id="telegram-status">Checking connection…</p>
+      <p>Generate a code, then send <strong>/link CODE</strong> to the bot within 10 minutes. Existing Telegram words will be moved into this account.</p>
+      <div class="account-actions">
+        <button class="button button-secondary" id="link-button" type="button">Generate link code</button>
+      </div>
+      <p class="link-code" id="link-code" aria-live="polite"></p>
+    </section>
+
+    <section class="account-card" aria-labelledby="daily-heading">
+      <div class="account-card-heading">
+        <h2 id="daily-heading">Daily word</h2>
+        <button class="daily-toggle" id="daily-button" type="button" role="switch" aria-checked="false" aria-label="Daily word in Telegram" disabled>
+          <span class="daily-toggle-track" aria-hidden="true"><span></span></span>
+        </button>
+      </div>
+      <p>One personalised word in Telegram at 12:00, Europe/Moscow time.</p>
+    </section>
+
+    <section class="account-logout" aria-label="Account actions">
+      <p class="account-status" id="account-status" role="status" hidden></p>
+      <button class="button button-danger" id="logout-button" type="button">Log out</button>
+    </section>
+  </main>
+
+  <script type="module" src="../scripts/account.js"></script>
+</body>
+</html>

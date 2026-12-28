@@ -79,7 +79,7 @@
   <!-- Shared mobile header; the title is updated by dictionary.js -->
   <header class="mobile-header">
     <span class="mobile-title" id="dictionary-mobile-title">Dictionary</span>
-    <span class="profile-avatar" aria-label="User profile"><svg class="interface-icon" aria-hidden="true"><use href="#icon-user"/></svg></span>
+    <a class="profile-avatar" href="account.html" aria-label="Your account"><svg class="interface-icon" aria-hidden="true"><use href="#icon-user"/></svg></a>
   </header>
 
   <!-- Bottom navigation on mobile; top navigation on desktop -->
@@ -113,9 +113,9 @@
       <span>+ Add word</span>
     </a>
 
-    <span class="profile-avatar profile-avatar-nav" aria-hidden="true">
+    <a class="profile-avatar profile-avatar-nav" href="account.html" aria-label="Your account">
       <svg class="interface-icon"><use href="#icon-user"/></svg>
-    </span>
+    </a>
   </nav>
 
   <main class="dictionary-app">
@@ -182,6 +182,7 @@
 
         <fieldset class="filter-chips status-filters">
           <legend class="sr-only">Learning status filter</legend>
+          <label><input type="radio" name="status-filter" value="draft">drafts</label>
           <label><input type="radio" name="status-filter" value="new">new</label>
           <label><input type="radio" name="status-filter" value="learning">learning</label>
           <label><input type="radio" name="status-filter" value="mastered">mastered</label>
@@ -375,8 +376,8 @@
         </div>
 
         <div class="form-actions">
-          <button class="button button-delete" type="button" id="edit-delete">Delete word</button>
           <button class="button button-primary" type="submit">Save</button>
+          <button class="button button-secondary" type="button" id="edit-cancel">Cancel</button>
         </div>
       </form>
     </section>
@@ -394,7 +395,7 @@
       <h2 id="delete-heading">Sure?</h2>
       <p id="delete-description">It's been through a lot with you.</p>
       <button class="button button-danger" type="button" id="delete-confirm">Delete</button>
-      <button class="button button-secondary" type="button" id="delete-cancel">Keep it</button>
+      <button class="button button-secondary button-muted" type="button" id="delete-cancel">Keep it</button>
     </div>
   </div>
 

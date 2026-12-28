@@ -23,6 +23,7 @@ import {
 } from './model.js';
 import { COLORS, PARTS_OF_SPEECH, FEEDBACK, MASTERY_STREAK, STATUS } from './data.js';
 import { initRouter, toHash } from './router.js';
+import { generateExample } from './api.js';
 import {
   clipboardStatus,
   readClipboardText,
@@ -98,7 +99,7 @@ async function pasteInto(input) {
     input.focus();
   } catch (error) {
     const code = error instanceof ClipboardError ? error.code : 'failed';
-    showToast(CLIPBOARD_MESSAGES[code] || CLIPBOARD_MESSAGES.failed);
+    showToast(CLIPBOARD_MESSAGES[code] || CLIPBOARD_MESSAGES.failed, 'error');
   }
 }
 
@@ -106,13 +107,14 @@ async function pasteInto(input) {
 async function copyWord(word) {
   try {
     await writeClipboardText(copyTextFor(word));
-    showToast('Copied. Go paste it somewhere.');
+    showToast('Copied. Go paste it somewhere.', 'success');
   } catch (error) {
     const code = error instanceof ClipboardError ? error.code : 'failed';
     showToast(
       code === 'denied' || code === 'unsupported'
         ? "Couldn't copy — your browser blocked it. Select the text and copy manually."
         : "Couldn't copy. Try selecting the text and copying manually.",
+      'error',
     );
   }
 }
@@ -186,7 +188,7 @@ function selectWords() {
 
   const status = checkedValue('status-filter');
   if (status) {
-    list = list.filter((word) => (status === 'dusty' ? isDusty(word) : word.status === status));
+    list = list.filter((word) => (status === 'dusty' ? isDusty(word) : status === 'draft' ? word.isDraft : !word.isDraft && word.status === status));
   }
 
   if (sortState.key) list = sortWords(list, sortState.key, sortState.dir);
@@ -214,6 +216,9 @@ function sortWords(list, key, dir) {
 }
 
 function buildStatusCell(word) {
+  if (word.isDraft) {
+    return el('td', { class: 'word-status' }, [el('span', { class: 'status-badge', text: 'draft' })]);
+  }
   if (isDusty(word)) {
     return el('td', { class: 'word-status' }, [el('span', { class: 'status-badge status-dusty', text: 'dusty' })]);
   }
@@ -293,31 +298,40 @@ function buildPracticeCard(word) {
 }
 
 function buildExamplesCard(word) {
-  const input = el('input', { placeholder: 'Add another example', attrs: { 'aria-label': 'Add another example' } });
-  const submit = () => {
+  const input = el('textarea', { attrs: { 'aria-label': 'Example sentence', rows: 3 }, placeholder: 'Write an example or generate one with AI' });
+  input.value = word.example || '';
+  const preview = el('div', { class: 'example-preview', attrs: { 'aria-live': 'polite' } });
+  const save = async () => {
     const value = input.value.trim();
     if (!value) return;
-    store.addExample(word.id, value);
-    reportSaveState();
+    await store.setExample(word.id, value);
+    showToast('Example saved.', 'success');
   };
-  input.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      submit();
+  const generate = async (button) => {
+    button.disabled = true;
+    button.textContent = 'Generating…';
+    try {
+      const result = await generateExample(word.id);
+      input.value = result.example;
+      render(preview,
+        el('p', { text: `Also uses ${result.partner.word}. Review the sentence, then save it or regenerate.` }),
+      );
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Regenerate with AI';
     }
-  });
-
-  const examples = word.examples.length
-    ? word.examples.map((example) => el('p', { text: example }))
-    : [el('p', { class: 'ghost', text: 'No examples yet — add one below.' })];
-
+  };
+  const generateButton = el('button', { class: 'button button-secondary button-compact button-ai', type: 'button', text: 'Generate with AI', onClick: (event) => generate(event.currentTarget) });
   return el('section', { class: 'info-card' }, [
-    el('h2', { text: 'Examples' }),
-    ...examples,
-    el('div', { class: 'example-field' }, [
-      input,
-      el('button', { type: 'button', attrs: { 'aria-label': 'Add example' }, onClick: submit }, [icon('icon-plus')]),
+    el('h2', { text: 'Example' }),
+    input,
+    el('div', { class: 'example-actions' }, [
+      el('button', { class: 'button button-primary button-compact', type: 'button', text: 'Save example', onClick: save }),
+      generateButton,
     ]),
+    preview,
   ]);
 }
 
@@ -439,7 +453,7 @@ function fillEditForm(word) {
   form.elements.pos.value = word.pos;
   form.elements.definition.value = word.definition;
   form.elements.translation.value = word.translation;
-  form.elements.example.value = '';
+  form.elements.example.value = word.example || '';
   const colorInput = form.querySelector(`input[name="edit-color"][value="${word.color}"]`);
   if (colorInput) colorInput.checked = true;
   form.dataset.editId = word.id;
@@ -451,13 +465,15 @@ function fillEditForm(word) {
 
 let toastTimer = 0;
 
-function showToast(message) {
+function showToast(message, type = 'info') {
   const toast = qs('#dictionary-toast');
   const text = qs('#dictionary-toast-text');
   if (!toast || !text) return;
   text.textContent = message;
+  toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  toast.classList.remove('toast-info', 'toast-success', 'toast-error');
+  toast.classList.add(`toast-${type}`, 'is-visible');
   toast.hidden = false;
-  toast.classList.add('is-visible');
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(hideToast, 3200);
 }
@@ -467,11 +483,6 @@ function hideToast() {
   if (!toast) return;
   toast.classList.remove('is-visible');
   toast.hidden = true;
-}
-
-/** If the last store write failed, tell the user their change wasn't saved. */
-function reportSaveState() {
-  if (!store.saveOk) showToast("Heads up — couldn't save. Your storage may be full.");
 }
 
 function openDeleteModal(id) {
@@ -585,7 +596,7 @@ function wireSort() {
 }
 
 function wireForms() {
-  qs('#add-form')?.addEventListener('submit', (event) => {
+  qs('#add-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const { valid, values, focus } = validate(form);
@@ -593,18 +604,22 @@ function wireForms() {
       focus?.focus();
       return;
     }
-    store.addWord(values);
-    if (!store.saveOk) {
-      reportSaveState();
-    } else {
-      showToast(FEEDBACK.toastAdded[Math.floor(Math.random() * FEEDBACK.toastAdded.length)]);
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await store.addWord(values);
+      showToast(FEEDBACK.toastAdded[Math.floor(Math.random() * FEEDBACK.toastAdded.length)], 'success');
+      form.reset();
+      clearErrors(form);
+      qs('#add-text')?.focus();
+    } catch {
+      // The store notifier already displayed the server error.
+    } finally {
+      submit.disabled = false;
     }
-    form.reset();
-    clearErrors(form);
-    qs('#add-text')?.focus();
   });
 
-  qs('#edit-form')?.addEventListener('submit', (event) => {
+  qs('#edit-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
     const id = form.dataset.editId;
@@ -614,34 +629,37 @@ function wireForms() {
       focus?.focus();
       return;
     }
-    const existing = store.getWord(id);
-    const patch = {
-      word: values.word,
-      pos: values.pos,
-      color: values.color,
-      definition: values.definition,
-      translation: values.translation,
-    };
-    if (values.example) patch.examples = [...(existing?.examples || []), values.example];
-    store.updateWord(id, patch);
-    reportSaveState();
-    location.hash = toHash('word-detail', id);
+    const submit = form.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await store.updateWord(id, values);
+      showToast('Word saved.', 'success');
+      location.hash = toHash('word-detail', id);
+    } catch {
+      // Keep the entered values so the user can retry.
+    } finally {
+      submit.disabled = false;
+    }
   });
 
-  qs('#edit-delete')?.addEventListener('click', () => {
+  qs('#edit-cancel')?.addEventListener('click', () => {
     const id = qs('#edit-form')?.dataset.editId;
-    if (id) openDeleteModal(id);
+    if (id) location.hash = toHash('word-detail', id);
   });
 }
 
 function wireModal() {
-  qs('#delete-confirm')?.addEventListener('click', () => {
+  qs('#delete-confirm')?.addEventListener('click', async () => {
     const id = pendingDeleteId;
     closeDeleteModal();
     if (!id) return;
-    store.deleteWord(id);
-    reportSaveState();
-    location.hash = toHash('dictionary');
+    try {
+      await store.deleteWord(id);
+      showToast('Word deleted.', 'success');
+      location.hash = toHash('dictionary');
+    } catch {
+      // The word remains visible if the server rejected the deletion.
+    }
   });
 
   qs('#delete-cancel')?.addEventListener('click', closeDeleteModal);
@@ -680,10 +698,6 @@ resolveRoute = initRouter({
 
 // Re-render the active screen whenever state changes.
 store.subscribe(() => resolveRoute());
-resolveRoute();
-
-// HW #5: report background API failures via the toast, then pull the
-// server dictionary (GET /words). Successful syncs re-render through the
-// subscription above; failures keep the local data.
-store.setNotifier(showToast);
-store.syncFromServer();
+// Resolve deep links only after the server dictionary is available.
+store.setNotifier((message) => showToast(message, 'error'));
+store.syncFromServer().then(resolveRoute);

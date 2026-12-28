@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | FabVocab</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../styles/base.css">
+  <link rel="stylesheet" href="../styles/auth.css">
+</head>
+<body class="auth-page">
+  <main class="auth-card">
+    <a class="auth-brand" href="index.html">FabVocab.</a>
+    <h1 id="auth-heading">Welcome back</h1>
+    <p class="auth-intro" id="auth-intro">Your words are waiting.</p>
+    <div class="auth-tabs" role="tablist" aria-label="Account action">
+      <button type="button" id="login-tab" class="is-active" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="signup-tab" role="tab" aria-selected="false">Sign up</button>
+    </div>
+    <form id="auth-form" class="auth-form" novalidate>
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" autocomplete="email" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+      <p class="password-note" id="password-note" hidden>At least 8 characters.</p>
+      <p class="auth-error" id="auth-error" role="alert" hidden></p>
+      <button class="button button-primary" id="auth-submit" type="submit">Log in</button>
+    </form>
+  </main>
+  <script type="module" src="../scripts/auth.js"></script>
+</body>
+</html>

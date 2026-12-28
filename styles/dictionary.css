@@ -504,7 +504,7 @@ textarea::placeholder {
   min-width: 0;
 }
 
-/* Success toast */
+/* Notifications share one shape; only the semantic background changes. */
 
 .success-screen {
   padding-bottom: 64px;
@@ -525,11 +525,19 @@ textarea::placeholder {
   min-height: 48px;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-pill);
-  background: var(--green);
+  background: var(--ink);
   color: var(--paper);
 
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-black);
+}
+
+.success-toast.toast-success {
+  background: var(--green);
+}
+
+.success-toast.toast-error {
+  background: var(--red-soft);
 }
 
 .success-toast button {
@@ -648,6 +656,16 @@ textarea::placeholder {
 
 .info-card:nth-child(3) {
   min-height: 152px;
+}
+
+.button-ai,
+.button-muted {
+  background: var(--muted);
+}
+
+.button-ai:hover,
+.button-muted:hover {
+  background: var(--canvas);
 }
 
 .example-field {
@@ -1122,3 +1140,7 @@ body.modal-open :is(.primary-navigation, .mobile-header) {
     min-height: 380px;
   }
 }
+
+.example-actions { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); }
+.example-preview { display: grid; gap: var(--space-sm); margin-top: var(--space-sm); }
+.info-card textarea { width: 100%; resize: vertical; padding: var(--space-sm); border: 1px solid var(--canvas); border-radius: var(--radius-sm); }

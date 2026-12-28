@@ -50,69 +50,6 @@ export function colorLabel(colorId) {
   return match ? match.label : colorId;
 }
 
-/** Create a fully-formed new word record from raw form values. */
-export function createWord({ word, pos, color, definition, translation = '', example = '' }) {
-  const today = new Date().toISOString().slice(0, 10);
-  const examples = example.trim() ? [example.trim()] : [];
-  return {
-    id: `w-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-    word: word.trim(),
-    pos,
-    color,
-    definition: definition.trim(),
-    translation: translation.trim(),
-    examples,
-    status: STATUS.NEW,
-    streak: 0,
-    timesPracticed: 0,
-    correctCount: 0,
-    dateAdded: today,
-    lastPracticed: null,
-    masteredDate: null,
-    language: 'en',
-  };
-}
-
-/**
- * Grade one answer, returning an updated copy of the word plus a transition
- * tag describing what happened this turn (used for the results screen).
- * @returns {{ word: object, transition: 'mastered'|'demoted'|'dusted'|'none' }}
- */
-export function applyAnswer(word, isCorrect) {
-  const today = new Date().toISOString().slice(0, 10);
-  const wasDusty = isDusty(word);
-  const next = {
-    ...word,
-    timesPracticed: word.timesPracticed + 1,
-    lastPracticed: today,
-  };
-
-  let transition = 'none';
-
-  if (isCorrect) {
-    next.correctCount = word.correctCount + 1;
-    next.streak = word.streak + 1;
-    if (next.streak >= MASTERY_STREAK && word.status !== STATUS.MASTERED) {
-      next.status = STATUS.MASTERED;
-      next.masteredDate = today;
-      transition = 'mastered';
-    } else if (next.streak >= MASTERY_STREAK) {
-      next.status = STATUS.MASTERED;
-    } else {
-      next.status = STATUS.LEARNING;
-    }
-    // A correct answer on a dusty word freshens it.
-    if (wasDusty && transition === 'none') transition = 'dusted';
-  } else {
-    // A mistake resets the streak and sends the word back to learning.
-    next.streak = 0;
-    if (word.status === STATUS.MASTERED) transition = 'demoted';
-    next.status = STATUS.LEARNING;
-  }
-
-  return { word: next, transition };
-}
-
 /** Aggregate counts used by Home and Progress. */
 export function computeStats(words) {
   const stats = {
